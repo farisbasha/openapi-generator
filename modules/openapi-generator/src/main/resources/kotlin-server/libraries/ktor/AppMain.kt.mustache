@@ -28,8 +28,10 @@ import io.ktor.server.metrics.dropwizard.*
 import java.util.concurrent.TimeUnit
 {{/featureMetrics}}
 import io.ktor.server.routing.*
-{{#hasAuthMethods}}
+{{#generateApis}}
 import io.ktor.serialization.kotlinx.json.json
+{{/generateApis}}
+{{#hasAuthMethods}}
 import com.typesafe.config.ConfigFactory
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.apache.Apache

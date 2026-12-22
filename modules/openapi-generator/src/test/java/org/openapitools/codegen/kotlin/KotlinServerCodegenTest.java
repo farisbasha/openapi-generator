@@ -1042,4 +1042,25 @@ public class KotlinServerCodegenTest {
                 "@Resource(\"/ping\") class ping"
         );
     }
+
+    @Test
+    public void ktorAppMainImportsJsonWithoutAuthMethods() throws IOException {
+        // json() is used by ContentNegotiation for every spec with APIs, so its import
+        // must not depend on the spec having a security scheme.
+        File output = Files.createTempDirectory("test").toFile().getCanonicalFile();
+        output.deleteOnExit();
+
+        var codegen = new KotlinServerCodegen();
+        codegen.setOutputDir(output.getAbsolutePath());
+        codegen.additionalProperties().put(LIBRARY, KTOR);
+
+        new DefaultGenerator().opts(new ClientOptInput()
+                        .openAPI(TestUtils.parseSpec("src/test/resources/3_0/kotlin/issue24214-ktor-header-param-conversion.yaml"))
+                        .config(codegen))
+                .generate();
+
+        Path appMain = Paths.get(output.getAbsolutePath() + "/src/main/kotlin/org/openapitools/server/AppMain.kt");
+        assertFileContains(appMain, "import io.ktor.serialization.kotlinx.json.json", "json()");
+        assertFileNotContains(appMain, "import io.ktor.server.auth.*", "install(Authentication)");
+    }
 }
